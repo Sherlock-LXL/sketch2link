@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sketch2Link DualDrive successful prediction",
+  "type": "object",
+  "required": ["schema_version", "mode", "mechanism_type", "status", "mechanism", "placement", "fit"],
+  "properties": {
+    "schema_version": {"const": "2.0"},
+    "mode": {"const": "dual_drive"},
+    "mechanism_type": {"const": "five_bar_parallel"},
+    "status": {"enum": ["SUCCESS", "LOW_CONFIDENCE"]},
+    "mechanism": {
+      "type": "object",
+      "required": ["parameters", "assembly_branch", "elbow_branches", "degree_of_freedom", "manufacturing", "validation"],
+      "properties": {
+        "degree_of_freedom": {"const": 2},
+        "assembly_branch": {"enum": [-1, 1]},
+        "elbow_branches": {"const": [1, -1]},
+        "parameters": {
+          "type": "object",
+          "required": ["left_proximal", "left_distal", "right_proximal", "right_distal"],
+          "additionalProperties": false,
+          "properties": {
+            "left_proximal": {"type": "number", "exclusiveMinimum": 0},
+            "left_distal": {"type": "number", "exclusiveMinimum": 0},
+            "right_proximal": {"type": "number", "exclusiveMinimum": 0},
+            "right_distal": {"type": "number", "exclusiveMinimum": 0}
+          }
+        },
+        "manufacturing": {
+          "type": "object",
+          "required": ["ground_length_mm", "links_mm"],
+          "properties": {"ground_length_mm": {"type": "number", "exclusiveMinimum": 0}, "links_mm": {"type": "object"}}
+        },
+        "validation": {"type": "object", "required": ["valid"], "properties": {"valid": {"const": true}}}
+      }
+    },
+    "placement": {
+      "type": "object",
+      "required": ["origin_input", "angle_rad", "input_units_per_ground"],
+      "properties": {
+        "origin_input": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+        "angle_rad": {"type": "number"},
+        "input_units_per_ground": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "fit": {
+      "type": "object",
+      "required": ["trajectory_rmse", "max_local_deviation", "metric"],
+      "properties": {
+        "trajectory_rmse": {"type": "number", "minimum": 0},
+        "max_local_deviation": {"type": "number", "minimum": 0},
+        "metric": {"type": "string"}
+      }
+    }
+  }
+}

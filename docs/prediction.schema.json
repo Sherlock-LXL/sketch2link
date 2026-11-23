@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sketch2link.local/schemas/prediction/1.0",
+  "title": "Sketch2Link V1 mechanism prediction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "mechanism_type", "status", "message", "input_unit", "mechanism", "normalization", "placement", "fit", "elapsed_ms"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "mechanism_type": {"const": "four_bar"},
+    "status": {"enum": ["SUCCESS", "LOW_CONFIDENCE", "INVALID_INPUT", "SIMULATION_FAILURE"]},
+    "message": {"type": "string"},
+    "input_unit": {"enum": ["mm", "cm", "m", "px", "arbitrary"]},
+    "elapsed_ms": {"type": "number", "minimum": 0},
+    "normalization": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/normalization"}]},
+    "mechanism": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/mechanism"}]},
+    "placement": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/placement"}]},
+    "fit": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/fit"}]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"enum": ["SUCCESS", "LOW_CONFIDENCE"]}}},
+      "then": {
+        "properties": {
+          "mechanism": {"$ref": "#/$defs/mechanism"},
+          "normalization": {"$ref": "#/$defs/normalization"},
+          "placement": {"$ref": "#/$defs/placement"},
+          "fit": {"$ref": "#/$defs/fit"}
+        }
+      },
+      "else": {"properties": {"mechanism": {"type": "null"}, "fit": {"type": "null"}, "placement": {"type": "null"}}}
+    }
+  ],
+  "$defs": {
+    "point": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+    "curve": {"type": "array", "minItems": 64, "maxItems": 64, "items": {"$ref": "#/$defs/point"}},
+    "normalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["center", "scale", "angle", "start_vertex", "reversed", "rotation_ambiguity", "pca_anisotropy", "warnings", "original_point_count"],
+      "properties": {
+        "center": {"$ref": "#/$defs/point"},
+        "scale": {"type": "number", "exclusiveMinimum": 0},
+        "angle": {"type": "number"},
+        "start_vertex": {"type": "integer", "minimum": 0},
+        "reversed": {"type": "boolean"},
+        "rotation_ambiguity": {"enum": ["none", "twofold", "continuous"]},
+        "pca_anisotropy": {"type": "number", "minimum": 0, "maximum": 1},
+        "warnings": {"type": "array", "items": {"type": "string"}},
+        "original_point_count": {"type": "integer", "minimum": 3}
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid", "code", "reason", "full_rotation", "min_closure_margin", "min_intersection_height", "min_transmission_sine", "max_link_residual", "max_step", "samples"],
+      "properties": {
+        "valid": {"type": "boolean"},
+        "code": {"enum": ["VALID", "INVALID_PARAMETERS", "INVALID_BRANCH", "INVALID_LENGTH", "OUT_OF_DOMAIN", "NO_FULL_ROTATION", "NON_CLOSURE", "NEAR_SINGULAR", "DISCONTINUOUS_BRANCH", "NUMERICAL_FAILURE", "DEGENERATE_TRAJECTORY"]},
+        "reason": {"type": "string"},
+        "full_rotation": {"type": "boolean"},
+        "min_closure_margin": {"type": "number"},
+        "min_intersection_height": {"type": "number", "minimum": 0},
+        "min_transmission_sine": {"type": "number", "minimum": 0, "maximum": 1.000001},
+        "max_link_residual": {"type": "number", "minimum": 0},
+        "max_step": {"type": "number", "minimum": 0},
+        "samples": {"type": "integer", "minimum": 0}
+      }
+    },
+    "mechanism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ground_length_normalized", "parameters", "assembly_branch", "drive", "manufacturing", "validation"],
+      "properties": {
+        "ground_length_normalized": {"const": 1},
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["a", "b", "c", "u", "v"],
+          "properties": {
+            "a": {"type": "number", "minimum": 0.12, "maximum": 0.65},
+            "b": {"type": "number", "minimum": 0.2, "maximum": 2.34},
+            "c": {"type": "number", "minimum": 0.2, "maximum": 2.34},
+            "u": {"type": "number", "minimum": -0.5, "maximum": 2.8},
+            "v": {"type": "number", "minimum": -1.4, "maximum": 1.4}
+          }
+        },
+        "assembly_branch": {"enum": [-1, 1]},
+        "drive": {
+          "type": "object", "additionalProperties": false,
+          "required": ["theta0_rad", "direction", "full_revolution"],
+          "properties": {"theta0_rad": {"type": "number"}, "direction": {"enum": ["CCW", "CW"]}, "full_revolution": {"type": "boolean"}}
+        },
+        "manufacturing": {
+          "type": "object", "additionalProperties": false,
+          "required": ["ground_length_mm", "links_mm", "pen_offset_mm", "scale_policy"],
+          "properties": {
+            "ground_length_mm": {"type": "number", "exclusiveMinimum": 0},
+            "links_mm": {
+              "type": "object", "additionalProperties": false, "required": ["AB", "BC", "CD", "AD"],
+              "properties": {
+                "AB": {"type": "number", "exclusiveMinimum": 0}, "BC": {"type": "number", "exclusiveMinimum": 0},
+                "CD": {"type": "number", "exclusiveMinimum": 0}, "AD": {"type": "number", "exclusiveMinimum": 0}
+              }
+            },
+            "pen_offset_mm": {
+              "type": "object", "additionalProperties": false, "required": ["u", "v"],
+              "properties": {"u": {"type": "number"}, "v": {"type": "number"}}
+            },
+            "scale_policy": {"enum": ["explicit_ground", "fit_input_units", "default_100mm_ground"]}
+          }
+        },
+        "validation": {"$ref": "#/$defs/validation"}
+      }
+    },
+    "placement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["origin_input", "angle_rad", "input_units_per_ground", "equation", "phase_shift_samples", "traversal_reversed_for_comparison"],
+      "properties": {
+        "origin_input": {"$ref": "#/$defs/point"}, "angle_rad": {"type": "number"},
+        "input_units_per_ground": {"type": "number", "exclusiveMinimum": 0},
+        "equation": {"type": "string"}, "phase_shift_samples": {"type": "number"},
+        "traversal_reversed_for_comparison": {"type": "boolean"}
+      }
+    },
+    "fit": {
+      "type": "object", "additionalProperties": false,
+      "required": ["trajectory_rmse", "acceptance_threshold", "fit_score", "score_is_probability", "baseline_rmse", "selected_source", "optimization_attempts", "normalized_target", "normalized_simulation_aligned", "metric"],
+      "properties": {
+        "trajectory_rmse": {"type": "number", "minimum": 0},
+        "acceptance_threshold": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.2},
+        "fit_score": {"type": "number", "minimum": 0, "maximum": 1},
+        "score_is_probability": {"const": false},
+        "baseline_rmse": {"type": "number", "minimum": 0},
+        "selected_source": {"enum": ["mlp", "training_candidate", "mlp_optimized", "training_candidate_optimized"]},
+        "optimization_attempts": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["source", "nfev", "solver_converged", "solver_status", "initial_rmse", "final_rmse", "valid"],
+            "properties": {
+              "source": {"enum": ["mlp", "training_candidate"]}, "nfev": {"type": "integer", "minimum": 1},
+              "solver_converged": {"type": "boolean"}, "solver_status": {"type": "integer"},
+              "initial_rmse": {"type": "number", "minimum": 0}, "final_rmse": {"type": "number", "minimum": 0},
+              "valid": {"type": "boolean"}
+            }
+          }
+        },
+        "normalized_target": {"$ref": "#/$defs/curve"},
+        "normalized_simulation_aligned": {"$ref": "#/$defs/curve"},
+        "metric": {"type": "string"}
+      }
+    }
+  }
+}

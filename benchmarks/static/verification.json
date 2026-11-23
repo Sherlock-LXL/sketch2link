@@ -1,0 +1,40 @@
+{
+  "success": true,
+  "url": "http://127.0.0.1:8090/sketch2link/",
+  "cases": [
+    {
+      "name": "cancel_first_runtime_load_and_reset",
+      "status": "PASS"
+    },
+    {
+      "name": "classic_trained_model_real_motion_export",
+      "status": "PASS",
+      "elapsed_s": 9.950919458,
+      "rms": 0.04020901831778422
+    },
+    {
+      "name": "low_confidence_hint_switch_preserves_target_dual_ML_physics",
+      "status": "PASS",
+      "elapsed_s": 0.46593850000000003,
+      "rms": 0.00024217439032093337
+    },
+    {
+      "name": "real_human_stroke_actual_visible_FK_contour",
+      "status": "PASS",
+      "key_id": "5096621710770176",
+      "elapsed_s": 0.5458738750000016,
+      "trajectory_rmse": 0.000481823512831679,
+      "max_local_deviation": 0.0028010531725856354
+    },
+    {
+      "name": "mobile_butterfly_replay_and_reset",
+      "status": "PASS",
+      "elapsed_s": 0.49725954199999833
+    }
+  ],
+  "page_errors": [],
+  "external_requests": 0,
+  "backend_requests": 0,
+  "trained_models": true,
+  "mock_predictions": false
+}

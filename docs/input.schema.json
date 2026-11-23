@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sketch2link.local/schemas/input/1.0",
+  "title": "Sketch2Link V1 closed trajectory input",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["points"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "closed": {"const": true, "default": true},
+    "unit": {"enum": ["mm", "cm", "m", "px", "arbitrary"], "default": "arbitrary"},
+    "points": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 100000,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {"type": "number"}
+      }
+    }
+  }
+}

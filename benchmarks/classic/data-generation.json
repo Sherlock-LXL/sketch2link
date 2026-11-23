@@ -1,0 +1,490 @@
+{
+  "seed": 20261123,
+  "requested": 50000,
+  "attempted": 62580,
+  "physics_valid": 62580,
+  "shape_guard_discarded": 12309,
+  "similarity_discarded": 271,
+  "failure_reasons": {},
+  "accepted": 50000,
+  "splits": {
+    "train": 37977,
+    "validation": 5622,
+    "test": 6401
+  },
+  "elapsed_s": 32.7680095,
+  "physics_valid_rate": 1.0,
+  "retained_rate": 0.7989773090444231,
+  "parameter_names": [
+    "a",
+    "b",
+    "c",
+    "u",
+    "v"
+  ],
+  "parameter_min": [
+    0.12000846117734909,
+    0.24865221977233887,
+    0.21683698892593384,
+    -0.4999965727329254,
+    -1.399990439414978
+  ],
+  "parameter_max": [
+    0.6499720215797424,
+    2.2685940265655518,
+    2.2736401557922363,
+    2.7999541759490967,
+    1.3999963998794556
+  ],
+  "parameter_mean": [
+    0.3849935829639435,
+    1.3164650201797485,
+    1.316137671470642,
+    1.1200884580612183,
+    -0.007169312797486782
+  ],
+  "parameter_std": [
+    0.15266422927379608,
+    0.37393808364868164,
+    0.3765157163143158,
+    0.9572045803070068,
+    0.7973948121070862
+  ],
+  "descriptor_nn_quantiles": [
+    0.00015455172050495613,
+    0.0011244039024168831,
+    0.0027864881605474756,
+    0.008475233078136784,
+    0.03690241688848232
+  ],
+  "descriptor_scalar_range": [
+    0.6555748581886292,
+    0.9999850392341614
+  ],
+  "cross_split_rmse_lower_bounds": {
+    "0-1": 0.010004281997680664,
+    "0-2": 0.010002672672271729,
+    "1-2": 0.010004103183746338
+  },
+  "collision_examples": [
+    {
+      "parameter_l2": 1.1524713814812249,
+      "trajectory_rmse": 0.008466793389821654
+    },
+    {
+      "parameter_l2": 0.8924690849052178,
+      "trajectory_rmse": 0.005314138979547507
+    },
+    {
+      "parameter_l2": 0.7294113625850445,
+      "trajectory_rmse": 0.02379343906744886
+    },
+    {
+      "parameter_l2": 0.6040571794645226,
+      "trajectory_rmse": 0.005506524137913632
+    },
+    {
+      "parameter_l2": 0.4984060510370686,
+      "trajectory_rmse": 0.015273351756440297
+    },
+    {
+      "parameter_l2": 0.41316635554917097,
+      "trajectory_rmse": 0.001681774850133526
+    },
+    {
+      "parameter_l2": 2.2618191660685536,
+      "trajectory_rmse": 0.010011462687577967
+    },
+    {
+      "parameter_l2": 0.7347307094753284,
+      "trajectory_rmse": 0.00704542142987896
+    },
+    {
+      "parameter_l2": 0.16738092312702765,
+      "trajectory_rmse": 0.008383951532083765
+    },
+    {
+      "parameter_l2": 0.8084551324185046,
+      "trajectory_rmse": 0.02339537216191139
+    },
+    {
+      "parameter_l2": 0.15325570999821456,
+      "trajectory_rmse": 0.014232743967895393
+    },
+    {
+      "parameter_l2": 0.4830723363926295,
+      "trajectory_rmse": 0.005928630081905822
+    },
+    {
+      "parameter_l2": 1.1038457820257903,
+      "trajectory_rmse": 0.006433850568563632
+    },
+    {
+      "parameter_l2": 0.9739035169159047,
+      "trajectory_rmse": 0.01033808790560677
+    },
+    {
+      "parameter_l2": 0.3351335846611749,
+      "trajectory_rmse": 0.0022450371814158143
+    },
+    {
+      "parameter_l2": 1.1913929377059342,
+      "trajectory_rmse": 0.022205065775588326
+    },
+    {
+      "parameter_l2": 0.7079827920006508,
+      "trajectory_rmse": 0.010905947934395739
+    },
+    {
+      "parameter_l2": 0.340909500967442,
+      "trajectory_rmse": 0.005516829717429936
+    },
+    {
+      "parameter_l2": 1.3551974182947808,
+      "trajectory_rmse": 0.018056217404164465
+    },
+    {
+      "parameter_l2": 0.1693934596837786,
+      "trajectory_rmse": 0.0037826093625600863
+    },
+    {
+      "parameter_l2": 0.9897182378709342,
+      "trajectory_rmse": 0.005474478904966436
+    },
+    {
+      "parameter_l2": 0.8462341373733084,
+      "trajectory_rmse": 0.0368293363813415
+    },
+    {
+      "parameter_l2": 0.46673771269556436,
+      "trajectory_rmse": 0.00225249567016042
+    },
+    {
+      "parameter_l2": 0.38164799936115107,
+      "trajectory_rmse": 0.03469854878725918
+    },
+    {
+      "parameter_l2": 0.7153056008486867,
+      "trajectory_rmse": 0.025096024976258558
+    },
+    {
+      "parameter_l2": 1.4847400470665861,
+      "trajectory_rmse": 0.005238636907024137
+    },
+    {
+      "parameter_l2": 0.4668287168607194,
+      "trajectory_rmse": 0.003373815900012538
+    },
+    {
+      "parameter_l2": 0.43413750923261024,
+      "trajectory_rmse": 0.028773335107342306
+    },
+    {
+      "parameter_l2": 0.528837997732308,
+      "trajectory_rmse": 0.014361390907073703
+    },
+    {
+      "parameter_l2": 0.9894617735116586,
+      "trajectory_rmse": 0.021428838380827
+    },
+    {
+      "parameter_l2": 1.7621503901635196,
+      "trajectory_rmse": 0.02091090299977476
+    },
+    {
+      "parameter_l2": 0.8870188293675657,
+      "trajectory_rmse": 0.0018520511191245019
+    },
+    {
+      "parameter_l2": 0.580651508259901,
+      "trajectory_rmse": 0.006071327069391695
+    },
+    {
+      "parameter_l2": 0.7980192086992024,
+      "trajectory_rmse": 0.0026066440353743393
+    },
+    {
+      "parameter_l2": 0.860309556009238,
+      "trajectory_rmse": 0.007875857957703535
+    },
+    {
+      "parameter_l2": 0.6350067896543269,
+      "trajectory_rmse": 0.0054831513929528035
+    },
+    {
+      "parameter_l2": 0.8910159372622741,
+      "trajectory_rmse": 0.008749197085271622
+    },
+    {
+      "parameter_l2": 1.0096485807221502,
+      "trajectory_rmse": 0.024876246097728507
+    },
+    {
+      "parameter_l2": 1.127092567652851,
+      "trajectory_rmse": 0.0018194634786718156
+    },
+    {
+      "parameter_l2": 1.6657588759253121,
+      "trajectory_rmse": 0.008232734994231062
+    },
+    {
+      "parameter_l2": 2.9022992277608326,
+      "trajectory_rmse": 0.03284240335237909
+    },
+    {
+      "parameter_l2": 1.499996084415204,
+      "trajectory_rmse": 0.015718685293858635
+    },
+    {
+      "parameter_l2": 0.2682265933118635,
+      "trajectory_rmse": 0.0040777220116531634
+    },
+    {
+      "parameter_l2": 0.5598050698810795,
+      "trajectory_rmse": 0.002281340357826536
+    },
+    {
+      "parameter_l2": 0.8252791931685309,
+      "trajectory_rmse": 0.008865636881576284
+    },
+    {
+      "parameter_l2": 1.144818496182811,
+      "trajectory_rmse": 0.014369768084648469
+    },
+    {
+      "parameter_l2": 1.1227761375515877,
+      "trajectory_rmse": 0.01548764035985557
+    },
+    {
+      "parameter_l2": 0.6780807209576003,
+      "trajectory_rmse": 0.020996903405260576
+    },
+    {
+      "parameter_l2": 1.3255668835532661,
+      "trajectory_rmse": 0.006611190912530387
+    },
+    {
+      "parameter_l2": 0.49956627268666615,
+      "trajectory_rmse": 0.007907714519152113
+    },
+    {
+      "parameter_l2": 1.3389129230326329,
+      "trajectory_rmse": 0.00960671727490699
+    },
+    {
+      "parameter_l2": 0.3286812832260666,
+      "trajectory_rmse": 0.0025518753715831908
+    },
+    {
+      "parameter_l2": 0.7967841560728162,
+      "trajectory_rmse": 0.00662306437555124
+    },
+    {
+      "parameter_l2": 0.8070604605386662,
+      "trajectory_rmse": 0.03911648351470545
+    },
+    {
+      "parameter_l2": 1.061384649227911,
+      "trajectory_rmse": 0.038272420338639264
+    },
+    {
+      "parameter_l2": 0.5136829004186894,
+      "trajectory_rmse": 0.003314569408525022
+    },
+    {
+      "parameter_l2": 0.7099031731320895,
+      "trajectory_rmse": 0.006306071645343277
+    },
+    {
+      "parameter_l2": 0.5467675102952697,
+      "trajectory_rmse": 0.0033049009807023717
+    },
+    {
+      "parameter_l2": 1.2873107119761458,
+      "trajectory_rmse": 0.03218663249217919
+    },
+    {
+      "parameter_l2": 0.765206145118735,
+      "trajectory_rmse": 0.0036543737497226883
+    },
+    {
+      "parameter_l2": 0.9544981533857106,
+      "trajectory_rmse": 0.012506156007956223
+    },
+    {
+      "parameter_l2": 1.0108520382115973,
+      "trajectory_rmse": 0.003028645413462871
+    },
+    {
+      "parameter_l2": 0.7865935021884417,
+      "trajectory_rmse": 0.023120183022056096
+    },
+    {
+      "parameter_l2": 0.533802485896898,
+      "trajectory_rmse": 0.0110486227972148
+    },
+    {
+      "parameter_l2": 0.6397312848554675,
+      "trajectory_rmse": 0.04025902013461654
+    },
+    {
+      "parameter_l2": 1.2592073987072736,
+      "trajectory_rmse": 0.020773584973796288
+    },
+    {
+      "parameter_l2": 0.33465126257941513,
+      "trajectory_rmse": 0.003211727580100015
+    },
+    {
+      "parameter_l2": 0.6047678804317654,
+      "trajectory_rmse": 0.005916343114587795
+    },
+    {
+      "parameter_l2": 1.140488411898713,
+      "trajectory_rmse": 0.030459458298746342
+    },
+    {
+      "parameter_l2": 0.47122651078520045,
+      "trajectory_rmse": 0.0028380152831777366
+    },
+    {
+      "parameter_l2": 0.6579477091253895,
+      "trajectory_rmse": 0.006186889460070403
+    },
+    {
+      "parameter_l2": 0.7139328289350731,
+      "trajectory_rmse": 0.000792435561312615
+    },
+    {
+      "parameter_l2": 0.5808865079775793,
+      "trajectory_rmse": 0.00533892181032124
+    },
+    {
+      "parameter_l2": 0.9324058872184086,
+      "trajectory_rmse": 0.0021663438826344714
+    },
+    {
+      "parameter_l2": 0.16688089494140768,
+      "trajectory_rmse": 0.0015388995454838376
+    },
+    {
+      "parameter_l2": 0.7937252774258272,
+      "trajectory_rmse": 0.0068522095419979575
+    },
+    {
+      "parameter_l2": 0.45142121950385394,
+      "trajectory_rmse": 0.005736505693031663
+    },
+    {
+      "parameter_l2": 0.5850100215597498,
+      "trajectory_rmse": 0.003109169788407606
+    },
+    {
+      "parameter_l2": 1.7698883026810648,
+      "trajectory_rmse": 0.013357534059703064
+    },
+    {
+      "parameter_l2": 0.13244513165324018,
+      "trajectory_rmse": 0.004446374327089199
+    },
+    {
+      "parameter_l2": 0.9720444205288779,
+      "trajectory_rmse": 0.03560889636886395
+    },
+    {
+      "parameter_l2": 0.8229983054159545,
+      "trajectory_rmse": 0.024796215717464664
+    },
+    {
+      "parameter_l2": 1.3918209669078598,
+      "trajectory_rmse": 0.04492407483496025
+    },
+    {
+      "parameter_l2": 0.09241487396261311,
+      "trajectory_rmse": 0.002032661106762735
+    },
+    {
+      "parameter_l2": 0.9374630355859271,
+      "trajectory_rmse": 0.0018043948746392642
+    },
+    {
+      "parameter_l2": 1.534549790315628,
+      "trajectory_rmse": 0.02607110602122793
+    },
+    {
+      "parameter_l2": 1.1097905924055018,
+      "trajectory_rmse": 0.022415432077954104
+    },
+    {
+      "parameter_l2": 0.5313215350527605,
+      "trajectory_rmse": 0.009376200891331789
+    },
+    {
+      "parameter_l2": 1.6147885371774988,
+      "trajectory_rmse": 0.0036830689716712403
+    },
+    {
+      "parameter_l2": 0.8279241747086743,
+      "trajectory_rmse": 0.0015023373874616809
+    },
+    {
+      "parameter_l2": 1.3960059941713392,
+      "trajectory_rmse": 0.0036460057311470334
+    },
+    {
+      "parameter_l2": 0.9904692180101903,
+      "trajectory_rmse": 0.009427228895145951
+    },
+    {
+      "parameter_l2": 0.7350651706862306,
+      "trajectory_rmse": 0.003755970299182213
+    },
+    {
+      "parameter_l2": 0.6916987558395036,
+      "trajectory_rmse": 0.0015647766612332042
+    },
+    {
+      "parameter_l2": 0.4424499272777893,
+      "trajectory_rmse": 0.0035473113467257324
+    },
+    {
+      "parameter_l2": 0.819031177281275,
+      "trajectory_rmse": 0.0015536831116251682
+    },
+    {
+      "parameter_l2": 0.9249741165272705,
+      "trajectory_rmse": 0.0031302326916313778
+    },
+    {
+      "parameter_l2": 1.534191191187117,
+      "trajectory_rmse": 0.009988173602095505
+    },
+    {
+      "parameter_l2": 0.4321334855760889,
+      "trajectory_rmse": 0.005963060623234905
+    },
+    {
+      "parameter_l2": 0.42622663349902545,
+      "trajectory_rmse": 0.005029321197675582
+    }
+  ],
+  "normalization_columns": [
+    "center_x",
+    "center_y",
+    "rms_scale",
+    "angle_rad",
+    "start_vertex",
+    "reversed",
+    "pca_anisotropy"
+  ],
+  "branch_policy": "fixed +1; -1 supported by simulator but not trained",
+  "raw_curve_samples": 256,
+  "dedup_cell_width": 0.001,
+  "split_method": {
+    "base": 0.69,
+    "band_width": 0.025,
+    "boundary_guard": 0.005,
+    "band_mod_5": "0,1,2 train; 3 validation; 4 test"
+  },
+  "note": "Shape holdout, not random parameter split; gap lower bound applies to ordered discrete RMS metric."
+}

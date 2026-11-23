@@ -1,0 +1,55 @@
+{
+  "seed": 20261124,
+  "accepted": 100000,
+  "attempted": 140800,
+  "retention_rate": 0.7102272727272727,
+  "discarded": {
+    "split_guard": 16705,
+    "near_duplicate": 21595,
+    "teacher_invalid": 2346
+  },
+  "elapsed_s": 114.177489042,
+  "unused_final_batch": 154,
+  "splits": {
+    "train": 87142,
+    "validation": 4722,
+    "test": 8136
+  },
+  "families": {
+    "petal": 22564,
+    "asymmetric": 21376,
+    "butterfly": 18124,
+    "ellipse": 802,
+    "sketch_style": 18525,
+    "complex": 18609
+  },
+  "geometry_mean": [
+    2.3161582387144644,
+    2.6118326995219103,
+    2.33205840313031,
+    2.6297625724766434,
+    1.7373477288382102,
+    -0.00441076906028831,
+    -2.846604231799721,
+    0.0
+  ],
+  "geometry_std": [
+    0.13526807333917568,
+    0.15254990937351343,
+    0.12249641206049366,
+    0.13814858821864537,
+    0.16466698878718822,
+    0.17487302724015974,
+    0.20822615293950245,
+    0.0
+  ],
+  "teacher": "36 actual-IK geometry candidates, reach+serial+parallel margins, motion and size objective",
+  "dedup": "rotation/phase/reversal invariant Fourier cell width .001",
+  "cross_split_rms_lower_bound": 0.01,
+  "human_data_in_training": false,
+  "verified_cross_split_rms_lower_bounds": {
+    "0-1": 0.010008883296387494,
+    "0-2": 0.010001225496142352,
+    "1-2": 0.010009061092727145
+  }
+}

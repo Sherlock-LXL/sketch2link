@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.DS_Store
+.site/
+.runtime-cache/
+data/
+results/
+*.log
+*.webm

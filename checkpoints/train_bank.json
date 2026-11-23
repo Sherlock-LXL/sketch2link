@@ -1,0 +1,6 @@
+{
+  "dataset_sha256": "963f8eeea628b8c561e48545bb12405e7a2af1bb9f38a22f597c63c4e7fb88df",
+  "split": "train only",
+  "size": 37977,
+  "contains_validation_or_test": false
+}

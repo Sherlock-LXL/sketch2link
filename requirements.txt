@@ -1,0 +1,7 @@
+numpy==1.26.4
+scipy==1.13.1
+torch==2.6.0
+matplotlib==3.9.4
+pillow==11.3.0
+pytest==8.4.2
+jsonschema==4.25.1

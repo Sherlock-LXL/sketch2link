@@ -1,0 +1,8 @@
+{
+  "count": 8136,
+  "scaled_geometry_mse": 0.0005103865973123527,
+  "geometry_mse": 0.006577911786735058,
+  "raw_mlp_64point_kinematic_validity_rate": 0.9975417895771878,
+  "mean_geometry_objective": 0.7076610632644537,
+  "interpretation": "geometry only; no motor learning or optimizer success credited to the MLP"
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "status": "SUCCESS",
+  "unit": "mm",
+  "topology": [
+    [
+      "A",
+      "B"
+    ],
+    [
+      "B",
+      "C"
+    ],
+    [
+      "C",
+      "D"
+    ],
+    [
+      "D",
+      "A"
+    ]
+  ],
+  "fixed_joints": [
+    "A",
+    "D"
+  ],
+  "revolute_joints": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "pen_attached_to": "BC",
+  "assembly_branch": 1,
+  "theta0_rad": 0.0,
+  "parameters_normalized": {
+    "a": 0.13600359779491708,
+    "b": 1.6810233404901564,
+    "c": 1.5423506958128315,
+    "u": 0.8568939407191949,
+    "v": 0.37327569449901743
+  },
+  "manufacturing": {
+    "ground_length_mm": 80.48941271771393,
+    "links_mm": {
+      "AB": 10.94684971400905,
+      "BC": 135.30458144082235,
+      "CD": 124.14290171073225,
+      "AD": 80.48941271771393
+    },
+    "pen_offset_mm": {
+      "u": 68.97089004985557,
+      "v": 30.044741432022715
+    },
+    "scale_policy": "fit_input_units"
+  },
+  "joints_at_theta0_mm": {
+    "A": [
+      0.0,
+      0.0
+    ],
+    "B": [
+      10.94684971400905,
+      0.0
+    ],
+    "C": [
+      66.53897523308103,
+      123.35657801328585
+    ],
+    "D": [
+      80.48941271771393,
+      0.0
+    ],
+    "P": [
+      11.893025261814605,
+      75.2248291046188
+    ]
+  },
+  "joints_at_theta0_normalized": {
+    "A": [
+      0.0,
+      0.0
+    ],
+    "B": [
+      0.13600359779491708,
+      0.0
+    ],
+    "C": [
+      0.8266798450429901,
+      1.5325814147248438
+    ],
+    "D": [
+      1.0,
+      0.0
+    ],
+    "P": [
+      0.14775887735104837,
+      0.934592843513983
+    ]
+  },
+  "trajectory_rmse": 3.732881636173862e-05,
+  "sketch_placement": {
+    "origin_input": [
+      157.5563956078433,
+      100.73413834122435
+    ],
+    "angle_rad": 0.5559241557720476,
+    "input_units_per_ground": 80.48941271771393,
+    "equation": "X_input = origin_input + input_units_per_ground * R(angle_rad) * X_local",
+    "phase_shift_samples": -0.08219411610754697,
+    "traversal_reversed_for_comparison": false
+  },
+  "note": "Coordinates are pin centres in the local CAD XY plane; P is rigidly attached to BC."
+}

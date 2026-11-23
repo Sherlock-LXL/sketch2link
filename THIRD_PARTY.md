@@ -1,0 +1,6 @@
+# Third-party resources
+
+- Human drawing records in `examples/hand_drawn_test.json` and `quickdraw_candidates.json` are from Google's [Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Records retain source URLs and drawing IDs. Comparison images and the demonstration transform these coordinates for display.
+- The static build redistributes unmodified [Pyodide 0.28.3](https://github.com/pyodide/pyodide/tree/0.28.3), under MPL 2.0. Its full license is included at `runtime/LICENSE` in the built site. Upstream source is available at the link above.
+- Pyodide includes CPython under the Python Software Foundation license. NumPy, SciPy and OpenBLAS distributions retain their upstream license notices inside the runtime packages. Their project and license information: [Python](https://docs.python.org/3/license.html), [NumPy](https://numpy.org/doc/stable/license.html), [SciPy](https://github.com/scipy/scipy/blob/v1.14.1/LICENSE.txt), [OpenBLAS](https://github.com/OpenMathLib/OpenBLAS/blob/v0.3.26/LICENSE).
+- Python dependencies installed for local training and Flask service use retain their respective upstream licenses; they are not copied into the source repository.

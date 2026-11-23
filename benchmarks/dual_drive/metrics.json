@@ -1,0 +1,181 @@
+{
+  "seed": 20261124,
+  "cpu_threads": 4,
+  "full_mlp": {
+    "count": 8136,
+    "scaled_geometry_mse": 0.0005103865973123527,
+    "geometry_mse": 0.006577911786735058,
+    "raw_mlp_64point_kinematic_validity_rate": 0.9975417895771878,
+    "mean_geometry_objective": 0.7076610632644537,
+    "interpretation": "geometry only; no motor learning or optimizer success credited to the MLP"
+  },
+  "dataset_sha256": "9d9e668955ccae37c8fe6e122962f41242cd0e7a8fee2086fcafe0798c3f27a2",
+  "metric": "same actual-placement symmetric point-to-polyline RMS/max divided by target RMS radius",
+  "no_post_fit_alignment": true,
+  "human_count": 16,
+  "human_source": "https://github.com/googlecreativelab/quickdraw-dataset",
+  "human_license": "CC BY 4.0",
+  "dense_control_validation_samples": "4097 + all path knots",
+  "all": {
+    "classic": {
+      "count": 144,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.18566559901355545,
+      "mean_max_deviation": 0.44784879330975436,
+      "success_rms_001_max_003": 0.0,
+      "success_rms_005": 0.027777777777777776,
+      "mean_elapsed_ms": 188.67604084722367,
+      "p95_elapsed_ms": 276.5298562999859,
+      "mean_optimizer_nfev": 109.52083333333333,
+      "fourier_fraction": 0.0,
+      "fallback_fraction": 0.0
+    },
+    "dual_kinematics": {
+      "count": 144,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.00031538182512748776,
+      "mean_max_deviation": 0.0026364652773180055,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 668.4175532500005,
+      "p95_elapsed_ms": 867.5486936999997,
+      "mean_optimizer_nfev": 2800.625,
+      "fourier_fraction": 0.8611111111111112,
+      "fallback_fraction": 0.027777777777777776
+    },
+    "dual_ml_compact": {
+      "count": 144,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.0003178687244285,
+      "mean_max_deviation": 0.002664694547392634,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 465.05899306944474,
+      "p95_elapsed_ms": 761.513889199989,
+      "mean_optimizer_nfev": 665.0625,
+      "fourier_fraction": 0.8611111111111112,
+      "fallback_fraction": 0.04861111111111111
+    },
+    "dual_ml_spline": {
+      "count": 144,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.0002470224671446799,
+      "mean_max_deviation": 0.00215616830023912,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 361.59665423611136,
+      "p95_elapsed_ms": 641.0242731999947,
+      "mean_optimizer_nfev": 665.0625,
+      "fourier_fraction": 0.0,
+      "fallback_fraction": 0.04861111111111111
+    }
+  },
+  "held_out_synthetic": {
+    "classic": {
+      "count": 128,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.17810009460801132,
+      "mean_max_deviation": 0.4194570810146139,
+      "success_rms_001_max_003": 0.0,
+      "success_rms_005": 0.0078125,
+      "mean_elapsed_ms": 189.5588779609399,
+      "p95_elapsed_ms": 272.8766331000044,
+      "mean_optimizer_nfev": 109.40625,
+      "fourier_fraction": 0.0,
+      "fallback_fraction": 0.0
+    },
+    "dual_kinematics": {
+      "count": 128,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.00029107719651340434,
+      "mean_max_deviation": 0.0026168165401530942,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 668.7749033437503,
+      "p95_elapsed_ms": 840.671726649998,
+      "mean_optimizer_nfev": 2837.53125,
+      "fourier_fraction": 0.9375,
+      "fallback_fraction": 0.0078125
+    },
+    "dual_ml_compact": {
+      "count": 128,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.00029387148025711806,
+      "mean_max_deviation": 0.002648416491925284,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 455.5479899296876,
+      "p95_elapsed_ms": 642.8059438499929,
+      "mean_optimizer_nfev": 601.6640625,
+      "fourier_fraction": 0.9375,
+      "fallback_fraction": 0.0078125
+    },
+    "dual_ml_spline": {
+      "count": 128,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.0002169916188372384,
+      "mean_max_deviation": 0.002084855163721749,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 345.9108698125002,
+      "p95_elapsed_ms": 430.72900439999984,
+      "mean_optimizer_nfev": 601.6640625,
+      "fourier_fraction": 0.0,
+      "fallback_fraction": 0.0078125
+    }
+  },
+  "actual_human": {
+    "classic": {
+      "count": 16,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.24618963425790813,
+      "mean_max_deviation": 0.6749824916708784,
+      "success_rms_001_max_003": 0.0,
+      "success_rms_005": 0.1875,
+      "mean_elapsed_ms": 181.61334393749405,
+      "p95_elapsed_ms": 270.1842815000006,
+      "mean_optimizer_nfev": 110.4375,
+      "fourier_fraction": 0.0,
+      "fallback_fraction": 0.0
+    },
+    "dual_kinematics": {
+      "count": 16,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.0005098188540401554,
+      "mean_max_deviation": 0.002793655174637301,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 665.5587525000026,
+      "p95_elapsed_ms": 1221.974885249999,
+      "mean_optimizer_nfev": 2505.375,
+      "fourier_fraction": 0.25,
+      "fallback_fraction": 0.1875
+    },
+    "dual_ml_compact": {
+      "count": 16,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.0005098466777995552,
+      "mean_max_deviation": 0.00279491899113143,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 541.1470181875018,
+      "p95_elapsed_ms": 1023.9076670000173,
+      "mean_optimizer_nfev": 1172.25,
+      "fourier_fraction": 0.25,
+      "fallback_fraction": 0.375
+    },
+    "dual_ml_spline": {
+      "count": 16,
+      "kinematic_validity_rate": 1.0,
+      "mean_rms": 0.00048726925360421166,
+      "mean_max_deviation": 0.0027266733923780894,
+      "success_rms_001_max_003": 1.0,
+      "success_rms_005": 1.0,
+      "mean_elapsed_ms": 487.08292962500013,
+      "p95_elapsed_ms": 1005.7487292500014,
+      "mean_optimizer_nfev": 1172.25,
+      "fourier_fraction": 0.0,
+      "fallback_fraction": 0.375
+    }
+  }
+}
