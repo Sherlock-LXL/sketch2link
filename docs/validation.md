@@ -43,4 +43,6 @@ DualDrive 各方案在这 144 条样本中均运动学有效。ML 初始化降�
 
 真实人类花形可见描迹 RMS=0.000482，最大偏差=0.002801。暂停状态下逐铰点 JS/Python FK 位置容差 1e−8；动画完整结束后笔尖与轨迹末点一致，原始蓝线坐标未变。详见 `benchmarks/static/verification.json` 和 `dual_human.png`。
 
+GitHub Actions 的测试、构建和 Pages 部署均已成功。正式站点 `https://sherlock-lxl.github.io/sketch2link/` 也执行了同一组真实浏览器验收，5 组场景全部通过，0 个页面错误、0 次预测后端请求、0 次外部域名请求。线上首次 Classic 生成约 17.0 s；已加载后的五杆生成约 0.45–1.01 s。原始测量见 `benchmarks/static/live-verification.json`。
+
 完整运动演示见 `examples/mechanical/dual-drive-demo.mp4`。软件完成数值物理和 CAD 参数交接，尚未制造实机；碰撞、力矩、惯量、强度和加工公差需要机械工程验证。
