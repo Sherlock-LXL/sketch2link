@@ -1,5 +1,6 @@
 const STATIC = document.querySelector('meta[name="sketch2link-engine"]')?.content === "browser";
-let worker = null, nextId = 0;
+let worker = null,
+  nextId = 0;
 const pending = new Map();
 
 export const predictionTimeout = STATIC ? 300000 : 30000;
@@ -20,13 +21,16 @@ function getWorker() {
   worker.onmessage = ({ data }) => {
     const request = pending.get(data.id);
     if (!request) return;
-    if (data.type === "progress") { request.progress(data.message); return; }
+    if (data.type === "progress") {
+      request.progress(data.message);
+      return;
+    }
     pending.delete(data.id);
     request.cleanup();
     if (data.type === "error") request.reject(new Error(data.message));
     else request.resolve(data.packet);
   };
-  worker.onerror = event => {
+  worker.onerror = (event) => {
     for (const request of pending.values()) {
       request.cleanup();
       request.reject(new Error(event.message || "计算环境加载失败，请重试。"));
@@ -41,8 +45,10 @@ function getWorker() {
 export async function predict(payload, signal, progress = () => {}) {
   if (!STATIC) {
     const response = await fetch(new URL("../api/predict", import.meta.url), {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload), signal
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal,
     });
     const packet = await response.json();
     if (!response.ok && !packet.prediction) throw new Error(packet.message || "机构计算失败。");
@@ -52,8 +58,12 @@ export async function predict(payload, signal, progress = () => {}) {
   return new Promise((resolve, reject) => {
     const id = ++nextId;
     const abort = () => stopWorker();
-    pending.set(id, { resolve, reject, progress,
-      cleanup: () => signal.removeEventListener("abort", abort) });
+    pending.set(id, {
+      resolve,
+      reject,
+      progress,
+      cleanup: () => signal.removeEventListener("abort", abort),
+    });
     signal.addEventListener("abort", abort, { once: true });
     getWorker().postMessage({ id, payload });
   });

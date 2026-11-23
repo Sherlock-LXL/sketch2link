@@ -1,4 +1,5 @@
-"""Export actual pin-centre geometry and lengths in millimetres from prediction JSON."""
+"""从预测 JSON 导出销轴中心几何与毫米杆长。"""
+
 import argparse
 import csv
 import json
@@ -18,28 +19,45 @@ def export_cad(prediction, output):
     length = mechanism["manufacturing"]["ground_length_mm"]
     theta0 = mechanism["drive"]["theta0_rad"]
     state = forward(parameters, [theta0], mechanism["assembly_branch"])
-    joints = {"A": [0., 0.], "B": state["B"][0].tolist(), "C": state["C"][0].tolist(),
-              "D": [1., 0.], "P": state["P"][0].tolist()}
-    joints_mm = {key: (np.array(value)*length).tolist() for key, value in joints.items()}
-    output = Path(output); output.mkdir(parents=True, exist_ok=True)
-    handoff = {"schema_version": "1.0", "status": result["status"], "unit": "mm",
-               "topology": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
-               "fixed_joints": ["A", "D"], "revolute_joints": ["A", "B", "C", "D"],
-               "pen_attached_to": "BC", "assembly_branch": mechanism["assembly_branch"],
-               "theta0_rad": theta0, "parameters_normalized": mechanism["parameters"],
-               "manufacturing": mechanism["manufacturing"],
-               "joints_at_theta0_mm": joints_mm,
-               "joints_at_theta0_normalized": joints,
-               "trajectory_rmse": result["fit"]["trajectory_rmse"],
-               "sketch_placement": result["placement"],
-               "note": "Coordinates are pin centres in the local CAD XY plane; P is rigidly attached to BC."}
-    (output/"cad_handoff.json").write_text(json.dumps(handoff, ensure_ascii=False, indent=2), encoding="utf-8")
-    with (output/"cad_pin_centres_mm.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream); writer.writerow(["joint", "x_mm", "y_mm"])
+    joints = {
+        "A": [0.0, 0.0],
+        "B": state["B"][0].tolist(),
+        "C": state["C"][0].tolist(),
+        "D": [1.0, 0.0],
+        "P": state["P"][0].tolist(),
+    }
+    joints_mm = {key: (np.array(value) * length).tolist() for key, value in joints.items()}
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    handoff = {
+        "schema_version": "1.0",
+        "status": result["status"],
+        "unit": "mm",
+        "topology": [["A", "B"], ["B", "C"], ["C", "D"], ["D", "A"]],
+        "fixed_joints": ["A", "D"],
+        "revolute_joints": ["A", "B", "C", "D"],
+        "pen_attached_to": "BC",
+        "assembly_branch": mechanism["assembly_branch"],
+        "theta0_rad": theta0,
+        "parameters_normalized": mechanism["parameters"],
+        "manufacturing": mechanism["manufacturing"],
+        "joints_at_theta0_mm": joints_mm,
+        "joints_at_theta0_normalized": joints,
+        "trajectory_rmse": result["fit"]["trajectory_rmse"],
+        "sketch_placement": result["placement"],
+        "note": "Coordinates are pin centres in the local CAD XY plane; P is rigidly attached to BC.",
+    }
+    (output / "cad_handoff.json").write_text(
+        json.dumps(handoff, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    with (output / "cad_pin_centres_mm.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["joint", "x_mm", "y_mm"])
         for key, value in joints_mm.items():
             writer.writerow([key, *value])
-    with (output/"cad_link_lengths_mm.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.writer(stream); writer.writerow(["link", "pin_distance_mm"])
+    with (output / "cad_link_lengths_mm.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["link", "pin_distance_mm"])
         writer.writerows(mechanism["manufacturing"]["links_mm"].items())
     return handoff
 

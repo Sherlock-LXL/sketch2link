@@ -11,8 +11,8 @@ def test_constraint_parameterization_and_roundtrip():
     model = InverseMLP()
     for scale in (1, 100):
         with torch.no_grad():
-            pred = model(torch.randn(32, 128)*scale).numpy()
+            pred = model(torch.randn(32, 128) * scale).numpy()
         assert np.isfinite(pred).all()
         for row in pred:
-            # Extreme saturated logits may hit the closed margin but remain fully rotatable.
+            # 饱和 logits 可能到达闭边界，仍需保持整周可转。
             assert validate(row).valid

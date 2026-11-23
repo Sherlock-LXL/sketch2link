@@ -1,14 +1,16 @@
 # Sketch2Link
 
-把手绘闭合轨迹转换为真实运动的连杆机构。支持单电机四杆 **Classic（简易模式）** 与双电机五杆 **DualDrive（复杂模式）**，共用画布、播放控制和机械参数导出。
+[中文](#中文) · [English](#english) · [在线使用](https://sherlock-lxl.github.io/sketch2link/)
 
-[在线使用](https://sherlock-lxl.github.io/sketch2link/) · [机械接口](docs/dual-drive.md) · [验证记录](docs/validation.md)
+## 中文
+
+把手绘闭合轨迹转换为真实运动的连杆机构。支持单电机四杆 **Classic（简易模式）** 与双电机五杆 **DualDrive（复杂模式）**，共用画布、播放控制和机械参数导出。
 
 默认简易模式；拟合误差较大时可切换复杂模式。蓝色原图始终保持位置、尺寸与方向，橙色描迹来自真实正向运动学。支持平滑镜头缩放、暂停、继续、重播、速度调整及完整 JSON 导出。
 
 ![双驱五杆与真实人类手绘轨迹对比](benchmarks/dual_drive/human_trajectory_comparisons.png)
 
-## 本地运行
+### 本地运行
 
 Python 3.9–3.11，推荐 3.11：
 
@@ -23,7 +25,7 @@ python -m sketch2link.web --port 8000
 
 GitHub Pages 静态版在浏览器后台运行同一 Python 物理算法。已训练 MLP 转换为 NumPy 权重，数值优化使用 SciPy；没有推理服务器。首次生成加载本站计算环境，后续生成复用已加载模型。构建与接口见 [Web 文档](docs/web-api.md)。
 
-## 模型与物理
+### 模型与物理
 
 - Classic：128→256→256→128→5 MLP，训练集候选检索和真实四杆最小二乘优化。保留已验证模型、参数域和运动学。
 - DualDrive：128→256→256→128→8 MLP 预测几何初值，解析 IK、几何优化、Fourier 或周期样条双电机控制，再用密集 FK 检查可达性、分支连续性、奇异裕量和描迹误差。
@@ -31,7 +33,7 @@ GitHub Pages 静态版在浏览器后台运行同一 Python 物理算法。已�
 
 复杂模式支持单笔二维闭合路径，尚不支持多笔抬笔。`SUCCESS` 表示数值运动学和拟合验收，不代表完成碰撞、力矩、强度或制造验证。ML 的主要贡献是几何初始化和减少搜索计算，最终精度不能全部归功于网络。
 
-## 训练与评测
+### 训练与评测
 
 Classic 已完成 50,000 条有效数据、100 轮训练；DualDrive 已完成 100,000 条有效数据、100 轮 CPU 训练。仓库保留 checkpoint、训练历史、数据生成统计和最终评测，不提交可重建的大型训练数据。
 
@@ -64,7 +66,7 @@ python -m web.e2e_dual --url http://127.0.0.1:8000 --output results/browser/dual
 python -m web.e2e_static --url http://127.0.0.1:8090/
 ```
 
-## 机械组交接
+### 机械组交接
 
 [Classic 规范](docs/classic.md) · [DualDrive 规范](docs/dual-drive.md) · [JSON Schema](docs/dual_drive.prediction.schema.json)
 
@@ -77,7 +79,7 @@ python -m sketch2link.dual_drive.predict examples/dual_drive_target.json \
   --output results/dual.json --cad-dir results/dual_cad
 ```
 
-## 目录
+### 项目结构
 
 | 路径 | 内容 |
 |---|---|
@@ -91,3 +93,95 @@ python -m sketch2link.dual_drive.predict examples/dual_drive_target.json \
 | `scripts/build_site.py` | 自托管静态版构建 |
 
 推送 `main` 后 GitHub Actions 运行测试、构建静态站点并部署 Pages。训练数据、构建缓存和重复生成的结果由 `.gitignore` 排除。
+
+## English
+
+Convert a closed hand-drawn trajectory into a linkage with real motion. Classic (simple mode) uses a single-motor four-bar; DualDrive (complex mode) uses a two-motor five-bar. Both share the canvas, playback controls and mechanical exports.
+
+Simple mode is the default; switch manually to complex mode when the fit is poor. The blue drawing retains its position, size and direction; the orange trace comes from actual forward kinematics. Controls include smooth zoom, pause/resume, replay, speed and full JSON export.
+
+![DualDrive and real human trajectories](benchmarks/dual_drive/human_trajectory_comparisons.png)
+
+### Run
+
+Python 3.9–3.11; 3.11 is recommended:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+python -m pip install -r requirements-web.txt
+python -m sketch2link.web --port 8000
+```
+
+Open `http://127.0.0.1:8000/`. Trained models and the candidate bank are included; local inference works offline after dependencies are installed.
+
+The GitHub Pages edition runs the same Python physics in a browser worker: trained MLP weights are converted to NumPy and SciPy performs optimization. It loads the site's computation runtime on first generation and reuses models afterward. See [Web API and build](docs/web-api.md).
+
+### Models and physics
+
+- Classic: `128→256→256→128→5` MLP, training-candidate retrieval and actual four-bar least-squares refinement; validated model, parameter domain and kinematics are retained.
+- DualDrive: `128→256→256→128→8` MLP geometry initialization, analytical IK, geometry optimization, Fourier or periodic-spline motor control, then dense FK checks for reachability, branch continuity, singularity margin and trajectory error.
+- Every animation frame uses one kinematic state for both pen and trace. Display speed is independent of the physical control period.
+
+Complex mode supports one closed planar stroke, without pen lifts. `SUCCESS` certifies numerical kinematics and fit; collision, torque, strength and manufacturing require separate validation. ML supplies geometry initialization and reduces search; final accuracy also depends on physics optimization.
+
+### Training and evaluation
+
+Classic used 50,000 valid samples and 100 epochs; DualDrive used 100,000 valid samples and 100 CPU epochs. Checkpoints, histories, generation statistics and final evaluations are retained; rebuildable large training datasets are excluded.
+
+```bash
+# Classic: data, training, candidate bank, evaluation
+python -m sketch2link.data --count 50000 --output data/fourbar_50000.npz
+python -m sketch2link.train --data data/fourbar_50000.npz --epochs 100
+python -c "from sketch2link.inference import build_bank; build_bank('data/fourbar_50000.npz', 'checkpoints/train_bank.npz')"
+python -m sketch2link.evaluate --refinement-count 256
+
+# DualDrive: data, training, paired ablation and human-stroke evaluation
+python -m sketch2link.dual_drive.data --count 100000 --output data/dual_drive/train_100000.npz
+python -m sketch2link.dual_drive.train --data data/dual_drive/train_100000.npz --epochs 100
+python -m sketch2link.dual_drive.evaluate --count 128
+```
+
+Start with `--count 1000` for a small data run. Default seeds are 20261123 / 20261124; cross-platform BLAS can affect final digits. Rebuild Classic's candidate bank after retraining. Set a new training `--output` to retain the original checkpoint.
+
+Human test strokes come from Google [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset), CC BY 4.0. Raw records, sources and separation from training data are in `examples/hand_drawn_test.json`.
+
+```bash
+python -m pytest
+node --test web/*.test.js
+python -m pip install -r requirements-web-test.txt
+python -m playwright install chromium
+python -m web.e2e --url http://127.0.0.1:8000 --output results/browser/classic
+python -m web.e2e_dual --url http://127.0.0.1:8000 --output results/browser/dual
+python -m web.e2e_static --url http://127.0.0.1:8090/
+```
+
+Start the relevant site before browser tests; an installed Chrome can be used directly.
+
+### Mechanical handoff
+
+[Classic](docs/classic.md) · [DualDrive](docs/dual-drive.md) · [JSON Schema](docs/dual_drive.prediction.schema.json) · [Validation](docs/validation.md)
+
+`examples/mechanical/` contains complete four-bar and five-bar JSON/CAD/motor CSV handoffs. Complex exports include millimetre link/base lengths, initial assembly, rotation directions, continuous control, and angle/velocity/acceleration sequences.
+
+```bash
+python -m sketch2link.predict examples/target_trajectory.json --output results/classic.json
+python -m sketch2link.export_cad results/classic.json --output results/classic_cad
+python -m sketch2link.dual_drive.predict examples/dual_drive_target.json \
+  --output results/dual.json --cad-dir results/dual_cad
+```
+
+### Structure
+
+| Path | Contents |
+|---|---|
+| `web/` | Shared UI, JS kinematics, camera, browser compute entry and tests |
+| `sketch2link/` | Normalization, four-bar physics, data, training, inference and service |
+| `sketch2link/dual_drive/` | Five-bar kinematics, geometry, control, training and evaluation |
+| `checkpoints/` | Two trained models, Classic candidate bank and provenance |
+| `benchmarks/` | Experiment metrics, comparisons and validation |
+| `examples/` | Inputs, real human strokes and mechanical examples |
+| `docs/` | Current interfaces and validation |
+| `scripts/build_site.py` | Self-hosted static build |
+
+Pushes to `main` run GitHub Actions tests, build the static site and deploy Pages. `.gitignore` excludes training data, caches and repeated generated results.

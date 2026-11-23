@@ -1,4 +1,5 @@
-"""Flask transport for the same prediction service used by the static browser."""
+"""为静态浏览器共用的预测服务提供 Flask 接口。"""
+
 import argparse
 import csv
 from collections import OrderedDict
@@ -21,9 +22,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def create_app(predictor=None, dual_predictor=None):
     app = Flask(__name__, static_folder=None)
-    app.config["MAX_CONTENT_LENGTH"] = 8*1024*1024
-    model = predictor or Predictor(str(ROOT/"checkpoints/mlp_v1.pt"),
-                                   str(ROOT/"checkpoints/train_bank.npz"))
+    app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024
+    model = predictor or Predictor(
+        str(ROOT / "checkpoints/mlp_v1.pt"), str(ROOT / "checkpoints/train_bank.npz")
+    )
     dual_model = dual_predictor or DualPredictor()
     model_lock, store_lock = Lock(), Lock()
     designs = OrderedDict()
@@ -39,24 +41,28 @@ def create_app(predictor=None, dual_predictor=None):
     def get_design(design_id):
         with store_lock:
             value = designs.get(design_id)
-            if value and time.monotonic()-value[0] < 3600:
+            if value and time.monotonic() - value[0] < 3600:
                 return value[1]
             designs.pop(design_id, None)
             return None
 
     @app.get("/")
     def index():
-        return send_from_directory(ROOT/"web", "index.html")
+        return send_from_directory(ROOT / "web", "index.html")
 
     @app.get("/assets/<path:name>")
     def asset(name):
-        return send_from_directory(ROOT/"web", name)
+        return send_from_directory(ROOT / "web", name)
 
     @app.get("/api/health")
     def health():
-        return jsonify(ready=True, api_version="2.0", modes=["classic", "dual_drive"],
-                       model_versions={"classic": "1.0", "dual_drive": "2.0"},
-                       inference="trained_mlp+actual_kinematics_optimization")
+        return jsonify(
+            ready=True,
+            api_version="2.0",
+            modes=["classic", "dual_drive"],
+            model_versions={"classic": "1.0", "dual_drive": "2.0"},
+            inference="trained_mlp+actual_kinematics_optimization",
+        )
 
     @app.post("/api/predict")
     def predict():
@@ -84,8 +90,14 @@ def create_app(predictor=None, dual_predictor=None):
             except ValueError:
                 return jsonify(message="t 必须为有限时间（s）。"), 400
             lengths = [g["parameters"][key] for key in LENGTH_NAMES]
-            return jsonify(transformed_states(lengths, g["control"], g["local_to_screen_matrix"],
-                                              [t/g["control"]["duration_s"]])[0])
+            return jsonify(
+                transformed_states(
+                    lengths,
+                    g["control"],
+                    g["local_to_screen_matrix"],
+                    [t / g["control"]["duration_s"]],
+                )[0]
+            )
         try:
             theta = float(request.args.get("theta", 0))
             if not math.isfinite(theta) or abs(theta) > 1e6:
@@ -106,15 +118,31 @@ def create_app(predictor=None, dual_predictor=None):
             data = design["motor_data"]
             buffer = io.StringIO()
             writer = csv.writer(buffer)
-            writer.writerow(["time_s", "theta1_rad", "theta2_rad", "omega1_rad_s",
-                             "omega2_rad_s", "alpha1_rad_s2", "alpha2_rad_s2"])
-            for row in zip(data["time_s"], data["theta_rad"], data["omega_rad_s"], data["alpha_rad_s2"]):
+            writer.writerow(
+                [
+                    "time_s",
+                    "theta1_rad",
+                    "theta2_rad",
+                    "omega1_rad_s",
+                    "omega2_rad_s",
+                    "alpha1_rad_s2",
+                    "alpha2_rad_s2",
+                ]
+            )
+            for row in zip(
+                data["time_s"], data["theta_rad"], data["omega_rad_s"], data["alpha_rad_s2"]
+            ):
                 writer.writerow([row[0], *row[1], *row[2], *row[3]])
-            return Response(buffer.getvalue(), mimetype="text/csv",
-                            headers={"Content-Disposition": 'attachment; filename="Sketch2Link-motors.csv"'})
-        return Response(json.dumps(design, ensure_ascii=False, indent=2, allow_nan=False),
-                        mimetype="application/json",
-                        headers={"Content-Disposition": 'attachment; filename="Sketch2Link-mechanism.json"'})
+            return Response(
+                buffer.getvalue(),
+                mimetype="text/csv",
+                headers={"Content-Disposition": 'attachment; filename="Sketch2Link-motors.csv"'},
+            )
+        return Response(
+            json.dumps(design, ensure_ascii=False, indent=2, allow_nan=False),
+            mimetype="application/json",
+            headers={"Content-Disposition": 'attachment; filename="Sketch2Link-mechanism.json"'},
+        )
 
     @app.errorhandler(413)
     def too_large(_):

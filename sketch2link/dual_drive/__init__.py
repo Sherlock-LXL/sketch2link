@@ -1,1 +1,1 @@
-"""DualDrive V2: independent two-motor planar five-bar design and control."""
+"""DualDrive V2：双电机平面五杆设计与控制。"""

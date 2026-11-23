@@ -1,8 +1,9 @@
-"""Geometric normalization; symmetry is explicitly an equivalence class.
+"""几何标准化；对称形状保留旋转等价类。
 
-Row-vector convention: normalized = (original - center) @ R(angle) / scale.
-Start/direction permutations are separate from the invertible spatial transform.
+行向量约定：normalized = (original - center) @ R(angle) / scale。
+起点与方向置换独立于可逆空间变换。
 """
+
 from dataclasses import dataclass, asdict
 import numpy as np
 
@@ -48,7 +49,7 @@ def clean_curve(points, outliers="reject"):
     warnings = []
     finite = np.isfinite(p).all(axis=1)
     if not finite.all():
-        if finite.mean() < .9 or finite.sum() < 3:
+        if finite.mean() < 0.9 or finite.sum() < 3:
             raise TrajectoryError("too many non-finite points")
         warnings.append("removed_nonfinite_points")
         p = p[finite]
@@ -68,7 +69,7 @@ def clean_curve(points, outliers="reject"):
     med = float(np.median(radial))
     bad = radial > max(8 * med, extent * 1e-6)
     if bad.any():
-        if outliers == "drop" and bad.mean() <= .1 and (~bad).sum() >= 3:
+        if outliers == "drop" and bad.mean() <= 0.1 and (~bad).sum() >= 3:
             p = p[~bad]
             warnings.append("removed_extreme_outliers")
         else:
@@ -85,7 +86,7 @@ def resample_closed(points, n=64):
         raise TrajectoryError("zero or nonfinite arc length")
     keep = lengths > total * 1e-14
     p, nxt, lengths = p[keep], nxt[keep], lengths[keep]
-    cumulative = np.r_[0., np.cumsum(lengths)]
+    cumulative = np.r_[0.0, np.cumsum(lengths)]
     positions = np.arange(n) * total / n
     idx = np.minimum(np.searchsorted(cumulative, positions, side="right") - 1, len(p) - 1)
     frac = (positions - cumulative[idx]) / lengths[idx]
@@ -93,26 +94,24 @@ def resample_closed(points, n=64):
 
 
 def _continuous_moments(p):
-    """Exact arclength centroid/covariance of a closed piecewise linear curve."""
+    """精确计算闭合分段线性曲线的弧长质心与协方差。"""
     q = np.roll(p, -1, axis=0)
     weights = np.linalg.norm(q - p, axis=1)
     weights /= weights.sum()
     center = np.sum((p + q) * (weights[:, None] / 2), axis=0)
     x, y = p - center, q - center
-    cov = (np.einsum("n,ni,nj->ij", weights, x, x) +
-           np.einsum("n,ni,nj->ij", weights, y, y)) / 3
-    cov += (np.einsum("n,ni,nj->ij", weights, x, y) +
-            np.einsum("n,ni,nj->ij", weights, y, x)) / 6
-    # Two-node Gauss quadrature integrates the cubic radial skew exactly.
+    cov = (np.einsum("n,ni,nj->ij", weights, x, x) + np.einsum("n,ni,nj->ij", weights, y, y)) / 3
+    cov += (np.einsum("n,ni,nj->ij", weights, x, y) + np.einsum("n,ni,nj->ij", weights, y, x)) / 6
+    # 两点 Gauss 求积精确积分三次径向偏度。
     skew = np.zeros(2)
-    for t in (.5 - 1 / (2 * np.sqrt(3)), .5 + 1 / (2 * np.sqrt(3))):
+    for t in (0.5 - 1 / (2 * np.sqrt(3)), 0.5 + 1 / (2 * np.sqrt(3))):
         z = (1 - t) * x + t * y
         skew += np.sum(weights[:, None] * z * (z * z).sum(axis=1)[:, None] / 2, axis=0)
     return center, cov, skew
 
 
 def _anchor_and_direction(p):
-    # A support vertex is independent of where the input sequence begins.
+    # 支撑顶点与输入序列起点无关。
     xmax = p[:, 0].max()
     ties = np.flatnonzero(p[:, 0] >= xmax - 1e-10)
     start = int(ties[np.argmax(p[ties, 1])])
@@ -128,8 +127,8 @@ def _anchor_and_direction(p):
     return ordered, start, reverse
 
 
-def normalize_curve(points, n=64, outliers="reject", circular_tolerance=.02):
-    """Return Nx2 points and metadata; ambiguous rotations are NOT asserted unique."""
+def normalize_curve(points, n=64, outliers="reject", circular_tolerance=0.02):
+    """返回 Nx2 点与元数据；存在旋转歧义时保留等价类。"""
     try:
         original_count = len(points)
     except TypeError as exc:
@@ -143,8 +142,8 @@ def normalize_curve(points, n=64, outliers="reject", circular_tolerance=.02):
     p0 = (p - center) / rms
     anisotropy = float((eigenvalues[1] - eigenvalues[0]) / eigenvalues.sum())
     if anisotropy < circular_tolerance:
-        # A near-circle has no robust principal direction. Keep an explicit free angle.
-        angles, ambiguity = [0.], "continuous"
+        # 近圆形没有稳定主方向，保留自由旋转角。
+        angles, ambiguity = [0.0], "continuous"
         warnings.append("pca_near_circular_orientation_unresolved")
     else:
         axis = axes[:, 1]
@@ -154,7 +153,7 @@ def normalize_curve(points, n=64, outliers="reject", circular_tolerance=.02):
             angles = [angle + (np.pi if signed_skew < 0 else 0)]
             ambiguity = "none"
         else:
-            # Enumerate both signs; selection is a representative, not a uniqueness proof.
+            # 枚举两种符号，选择一个等价代表。
             angles, ambiguity = [angle, angle + np.pi], "twofold"
             warnings.append("pca_sign_unresolved_symmetric_or_low_skew")
     candidates = []
@@ -163,13 +162,22 @@ def normalize_curve(points, n=64, outliers="reject", circular_tolerance=.02):
         ordered, start, reverse = _anchor_and_direction(oriented)
         sampled = resample_closed(ordered, n)
         shift = sampled.mean(axis=0)
-        scale = float(np.sqrt(np.mean(np.sum((sampled - shift)**2, axis=1))))
+        scale = float(np.sqrt(np.mean(np.sum((sampled - shift) ** 2, axis=1))))
         canonical = (sampled - shift) / scale
-        candidates.append((tuple(np.round(canonical, 9).flat), canonical,
-                           angle, start, reverse, shift, scale))
+        candidates.append(
+            (tuple(np.round(canonical, 9).flat), canonical, angle, start, reverse, shift, scale)
+        )
     _, canonical, angle, start, reverse, shift, scale = min(candidates, key=lambda x: x[0])
     actual_center = center + shift @ rotation(angle).T * rms
-    meta = Normalization(actual_center.tolist(), rms * scale,
-                         float(np.arctan2(np.sin(angle), np.cos(angle))),
-                         start, reverse, ambiguity, anisotropy, warnings, original_count)
+    meta = Normalization(
+        actual_center.tolist(),
+        rms * scale,
+        float(np.arctan2(np.sin(angle), np.cos(angle))),
+        start,
+        reverse,
+        ambiguity,
+        anisotropy,
+        warnings,
+        original_count,
+    )
     return canonical, meta

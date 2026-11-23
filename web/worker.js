@@ -1,4 +1,4 @@
-/* All runtime, source and model files are served from this site's own directory. */
+/** 运行时、源码与模型文件均从本站目录提供。 */
 const base = new URL("../", self.location.href);
 let runtime = null;
 const loaded = new Set();
@@ -18,20 +18,25 @@ async function initialize(progress) {
   await py.loadPackage(["numpy", "scipy"]);
   py.FS.mkdirTree("/app/checkpoints");
   py.unpackArchive(await bytes("python.zip"), "zip", { extractDir: "/app" });
-  await py.runPythonAsync("import sys\nsys.path.insert(0, '/app')\nfrom sketch2link.browser import predict_json");
+  await py.runPythonAsync(
+    "import sys\nsys.path.insert(0, '/app')\nfrom sketch2link.browser import predict_json",
+  );
   runtime = py;
   return py;
 }
 
 self.onmessage = async ({ data: { id, payload } }) => {
-  const progress = message => self.postMessage({ id, type: "progress", message });
+  const progress = (message) => self.postMessage({ id, type: "progress", message });
   try {
     const py = await initialize(progress);
     const mode = payload.mode === "dual_drive" ? "dual_drive" : "classic";
     if (!loaded.has(mode)) {
       progress("正在加载已训练模型…");
-      const paths = [`${mode}.npz`, `${mode}.json`,
-        ...(mode === "classic" ? ["train_bank.npz", "train_bank.json"] : [])];
+      const paths = [
+        `${mode}.npz`,
+        `${mode}.json`,
+        ...(mode === "classic" ? ["train_bank.npz", "train_bank.json"] : []),
+      ];
       for (const path of paths) {
         py.FS.writeFile(`/app/checkpoints/${path}`, await bytes(`models/${path}`));
       }

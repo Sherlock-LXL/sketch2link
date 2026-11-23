@@ -1,4 +1,5 @@
-"""Exact trained MLP forward pass without a PyTorch runtime."""
+"""使用 NumPy 复现已训练 MLP 的前向传播。"""
+
 import json
 from pathlib import Path
 import numpy as np
@@ -17,11 +18,11 @@ class NumpyMLP:
     def __call__(self, curve):
         z = np.asarray(curve, dtype=np.float32).reshape(-1, 128)
         for i in range(4):
-            z = z @ self.weights[f"weight_{i}"].T+self.weights[f"bias_{i}"]
+            z = z @ self.weights[f"weight_{i}"].T + self.weights[f"bias_{i}"]
             if i < 3:
-                z = z*expit(z)
+                z = z * expit(z)
         if self.mode == "classic":
             x = expit(z)
             x[:, 2] = np.tanh(z[:, 2])
             return decode_numpy(x)
-        return self.weights["lower"]+self.weights["width"]*expit(z)
+        return self.weights["lower"] + self.weights["width"] * expit(z)
