@@ -22,9 +22,9 @@ function getWorker() {
   worker.onmessage = ({ data }) => {
     const request = pending.get(data.id);
     if (!request) return;
-    if (data.type === "progress") {
-      request.setStage(data.stage);
-      request.progress(data.message);
+    if (data.type === "progress" || data.type === "activity") {
+      request.setStage(data.stage, data.type === "activity");
+      if (data.type === "progress") request.progress(data.message);
       return;
     }
     pending.delete(data.id);
@@ -67,8 +67,9 @@ export async function predict(payload, signal, progress = () => {}) {
       resolve,
       reject,
       progress,
-      setStage: (next) => {
-        if (!stageTimeout[next] || next === stage) return;
+      setStage: (next, activity = false) => {
+        if (!stageTimeout[next] || (next === stage && !activity)) return;
+        if (activity && (next !== stage || next === "compute")) return;
         stage = next;
         clearTimeout(timer);
         timer = setTimeout(stopWorker, stageTimeout[next]);

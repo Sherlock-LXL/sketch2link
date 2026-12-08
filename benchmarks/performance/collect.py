@@ -11,7 +11,7 @@ def clean_event(event):
     return {"stage": event["msg"].removeprefix("[DEBUG] "), "data": event["data"]}
 
 
-def collect(source, output):
+def collect(source, output, final_source=None):
     output.mkdir(parents=True, exist_ok=True)
     reports = {}
     for name in (
@@ -37,6 +37,13 @@ def collect(source, output):
         for name in ("pre-recovery", "post-recovery", "post-clean-recovery")
     }
     motion = json.loads((source / "post-motion/verification.json").read_text())
+    if final_source:
+        for name in ("final-chrome", "final-cpu6", "final-firefox",
+                     "final-webkit", "final-webkit-mobile"):
+            reports[name] = json.loads((final_source / name / "summary.json").read_text())
+        recovery["final-recovery"] = json.loads(
+            (final_source / "final-recovery/summary.json").read_text()
+        )
     result = {
         "date": "2026-12-08",
         "baseline_commit": "408a902c391b25cb71b77ffec1a96fe1744c68e5",
@@ -57,6 +64,17 @@ def collect(source, output):
         },
         "browser": reports, "native": native, "recovery": recovery, "motion": motion,
     }
+    if final_source:
+        result["continuous_transfer"] = json.loads(
+            (final_source / "continuous-transfer/summary.json").read_text()
+        )
+        result["first_published_live"] = json.loads(
+            (final_source / "live-performance/summary.json").read_text()
+        )
+        result["protocol"]["final_matrix"] = (
+            "Final loading-activity patch: all modes/presets rechecked. "
+            "Primary before/after timings remain frozen; final matrices are verification repeats."
+        )
     (output / "results.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     )
@@ -87,5 +105,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", type=Path, default=Path(__file__).parent)
+    parser.add_argument("--final-input", type=Path)
     args = parser.parse_args()
-    collect(args.input, args.output)
+    collect(args.input, args.output, args.final_input)

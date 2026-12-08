@@ -4,10 +4,25 @@ let runtime = null,
   queue = Promise.resolve();
 const loaded = new Set();
 
-async function bytes(path) {
+async function bytes(path, activity = () => {}) {
   const response = await fetch(new URL(path, base));
   if (!response.ok) throw new Error(`计算文件加载失败：${path} (${response.status})`);
-  return new Uint8Array(await response.arrayBuffer());
+  const reader = response.body.getReader(), chunks = [];
+  let size = 0, lastActivity = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.length;
+    if (performance.now() - lastActivity >= 1000) {
+      activity();
+      lastActivity = performance.now();
+    }
+  }
+  const result = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
+  return result;
 }
 
 async function initialize(progress, timing) {
@@ -41,6 +56,7 @@ async function run({ id, payload }) {
     model_download_ms: 0, model_load_ms: 0,
   };
   const progress = (message, stage) => self.postMessage({ id, type: "progress", message, stage });
+  const activity = (stage) => self.postMessage({ id, type: "activity", stage });
   try {
     const py = await initialize(progress, timing);
     if (!loaded.has(mode)) {
@@ -51,7 +67,7 @@ async function run({ id, payload }) {
         ...(mode === "classic" ? ["train_bank.npz", "train_bank.json"] : []),
       ];
       for (const path of paths)
-        py.FS.writeFile(`/app/checkpoints/${path}`, await bytes(`models/${path}`));
+        py.FS.writeFile(`/app/checkpoints/${path}`, await bytes(`models/${path}`, () => activity("model")));
       timing.model_download_ms = performance.now() - start;
       py.globals.set("model_mode", mode);
       try {
