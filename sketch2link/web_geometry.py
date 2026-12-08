@@ -1,54 +1,12 @@
-"""为 Web 界面选择 V1 解，保持轨迹与笔尖偏移参数域。"""
+"""画布可见性只用于镜头适配，不触发第二轮机构搜索。"""
 
-from copy import deepcopy
-import math
+import time
 import numpy as np
-from .inference import refine_parameters
-from .normalization import normalize_curve, rotation
-from .metrics import align_curves, invariant_descriptor
-from .kinematics import simulate, forward, validate, PARAMETER_NAMES
-
-
-def restore_prediction(base, parameters, source, fractional=True):
-    """使用 V1 标准化与 SO(2)/相位度量放置局部点。"""
-    prediction = deepcopy(base)
-    target = np.asarray(base["fit"]["normalized_target"])
-    meta = base["normalization"]
-    canonical, pmeta = normalize_curve(simulate(parameters, n=256))
-    aligned, error, alignment = align_curves(canonical, target, fractional=fractional)
-    angle = meta["angle"] - pmeta.angle + alignment["angle"]
-    angle = float(np.arctan2(np.sin(angle), np.cos(angle)))
-    scale = meta["scale"] / pmeta.scale
-    origin = np.asarray(meta["center"]) - np.asarray(pmeta.center) @ rotation(angle).T * scale
-    m = prediction["mechanism"]
-    m["parameters"] = dict(zip(PARAMETER_NAMES, map(float, parameters)))
-    m["validation"] = validate(parameters, m["assembly_branch"]).to_dict()
-    length = m["manufacturing"]["ground_length_mm"]
-    m["manufacturing"]["links_mm"] = dict(
-        zip(("AB", "BC", "CD", "AD"), [float(x * length) for x in parameters[:3]] + [length])
-    )
-    m["manufacturing"]["pen_offset_mm"] = {
-        "u": float(parameters[3] * length),
-        "v": float(parameters[4] * length),
-    }
-    prediction["placement"].update(
-        origin_input=origin.tolist(),
-        angle_rad=angle,
-        input_units_per_ground=float(scale),
-        phase_shift_samples=float(alignment["shift"] + alignment.get("fractional_shift", 0)),
-        traversal_reversed_for_comparison=alignment["reversed"],
-    )
-    prediction["fit"].update(
-        trajectory_rmse=error,
-        fit_score=max(0.0, 1 - error / 0.2),
-        normalized_simulation_aligned=aligned.tolist(),
-        selected_source=source,
-    )
-    return prediction
+from .normalization import rotation
+from .kinematics import forward, PARAMETER_NAMES
 
 
 def footprint(prediction, width=1000.0, height=900.0):
-    """以视口适配作为软偏好，保持可行参数边界。"""
     m = prediction["mechanism"]
     p = [m["parameters"][key] for key in PARAMETER_NAMES]
     sample = forward(p, np.linspace(0, 2 * np.pi, 65), m["assembly_branch"])
@@ -58,60 +16,18 @@ def footprint(prediction, width=1000.0, height=900.0):
     points += placement["origin_input"]
     points[:, 1] *= -1
     lo, hi = points.min(0), points.max(0)
-    overflow = max(0.0, -lo[0] + 20, -lo[1] + 20, hi[0] - width + 20, hi[1] - height + 20)
+    overflow = max(0.0, 20 - lo[0], 20 - lo[1], hi[0] - width + 20, hi[1] - height + 20)
     return float(overflow), float(np.linalg.norm(hi - lo))
 
 
 def choose_visible_solution(model, prediction):
-    """拟合结果超出画布时，使用 V1 优化紧凑训练候选。"""
-    original_overflow, _ = footprint(prediction)
-    if prediction["status"] != "SUCCESS" or original_overflow < 1:
-        return prediction, {
-            "selection": "best_v1_fit",
-            "overflow_svg_units": original_overflow,
-            "extra_candidates": 0,
-        }
-    target = np.asarray(prediction["fit"]["normalized_target"])
-    _, ids = model.tree.query(
-        invariant_descriptor(target), k=min(2048, len(model.bank["parameters"]))
-    )
-    ranked = []
-    choices = [prediction]
-    for i in np.atleast_1d(ids):
-        p = model.bank["parameters"][i].astype(float)
-        candidate = restore_prediction(prediction, p, "training_candidate", fractional=False)
-        error = candidate["fit"]["trajectory_rmse"]
-        overflow, size = footprint(candidate)
-        if error <= prediction["fit"]["acceptance_threshold"]:
-            choices.append(candidate)
-        # 几何仅影响候选排序，保留 V1 杆长与 u/v 参数域。
-        ranked.append((error + overflow * 0.00015 + size * 0.000005, p))
-    attempts = []
-    for _, p in sorted(ranked, key=lambda item: item[0])[:6]:
-        refined, error, info = refine_parameters(p, target, max_nfev=80)
-        if not info["valid"] or not math.isfinite(error):
-            continue
-        candidate = restore_prediction(prediction, refined, "training_candidate_optimized")
-        attempts.append({"source": "training_candidate", **info})
-        if candidate["fit"]["trajectory_rmse"] <= prediction["fit"]["acceptance_threshold"]:
-            choices.append(candidate)
-
-    def key(candidate):
-        overflow, size = footprint(candidate)
-        return (overflow > 1, overflow, candidate["fit"]["trajectory_rmse"] + size * 0.000001)
-
-    best = min(choices, key=key)
-    best = restore_prediction(
-        best,
-        [best["mechanism"]["parameters"][name] for name in PARAMETER_NAMES],
-        best["fit"]["selected_source"],
-    )
-    best["fit"]["optimization_attempts"] += attempts
-    return best, {
-        "selection": "fit_threshold_then_viewport",
-        "overflow_svg_units": footprint(best)[0],
-        "extra_candidates": len(attempts),
-        "original_rmse": prediction["fit"]["trajectory_rmse"],
-        "chosen_rmse": best["fit"]["trajectory_rmse"],
-        "note": "Preference among valid V1 solutions only; no new parameter restrictions or trajectory deformation.",
+    """保留最佳有效拟合；沿用前端完整运动范围镜头。"""
+    start = time.perf_counter()
+    overflow, _ = footprint(prediction)
+    elapsed = 1000 * (time.perf_counter() - start)
+    return prediction, {
+        "selection": "best_fit_camera",
+        "overflow_svg_units": overflow,
+        "extra_candidates": 0,
+        "elapsed_ms": elapsed,
     }

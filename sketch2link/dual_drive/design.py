@@ -4,6 +4,7 @@ import numpy as np
 from scipy.optimize import minimize
 from ..normalization import rotation
 from .kinematics import inverse, validate_path
+from ..budget import SearchBudget, SearchExhausted
 
 # 四杆长、基座跨度、中心 x/y 与基座角，以目标 RMS 为长度单位。
 GEOMETRY_NAMES = (
@@ -89,8 +90,9 @@ def geometry_loss(geometry, canonical, detailed=False):
     return float(loss)
 
 
-def optimize_geometry(canonical, initial=None, use_ml=False, maxiter=None):
+def optimize_geometry(canonical, initial=None, use_ml=False, maxiter=None, budget=None):
     p = np.asarray(canonical)
+    budget = budget or SearchBudget()
     seeds = [np.asarray(initial)] if initial is not None else []
     if not use_ml or not seeds:
         seeds += [
@@ -98,29 +100,50 @@ def optimize_geometry(canonical, initial=None, use_ml=False, maxiter=None):
             for c, s, r in [(1.2, 0.9, 0.5), (1.8, 0.8, 0.48), (0.8, 1.1, 0.5), (2.2, 0.65, 0.48)]
         ]
     candidates, nfev = [], 0
-    for seed in seeds:
-        result = minimize(
-            geometry_loss,
-            np.clip(seed, LOWER, UPPER),
-            args=(p,),
-            method="L-BFGS-B",
-            bounds=list(zip(LOWER, UPPER)),
-            options={"maxiter": maxiter or (28 if use_ml else 65), "ftol": 1e-7, "maxls": 12},
+
+    def retain(g):
+        local = local_target(g, p)
+        # 保留原有闭合线段加密校验。
+        dense = np.concatenate(
+            [local * (1 - t) + np.roll(local, -1, axis=0) * t for t in np.arange(8) / 8]
         )
-        nfev += int(result.nfev)
-        for g in (seed, result.x):
-            local = local_target(g, p)
-            # 加密闭合直线段以检查连续性。
-            dense = np.concatenate(
-                [local * (1 - t) + np.roll(local, -1, axis=0) * t for t in np.arange(8) / 8]
+        dense = dense.reshape(8, len(local), 2).transpose(1, 0, 2).reshape(-1, 2)
+        dense = np.r_[dense, dense[:1]]
+        validity = validate_path(lengths_normalized(g), dense)
+        if validity["valid"]:
+            candidates.append((geometry_loss(g, p), np.asarray(g).copy(), validity))
+
+    for seed in seeds:
+        seed = np.clip(seed, LOWER, UPPER)
+        retain(seed)
+        calls, best, best_loss = 0, seed.copy(), float("inf")
+        max_calls = 600 if use_ml else 900
+
+        def objective(g):
+            nonlocal calls, best, best_loss
+            budget.check()
+            if calls >= max_calls:
+                raise SearchExhausted("geometry_call_budget")
+            calls += 1
+            loss = geometry_loss(g, p)
+            if loss < best_loss:
+                best, best_loss = g.copy(), loss
+            return loss
+
+        try:
+            minimize(
+                objective, seed, method="L-BFGS-B", bounds=list(zip(LOWER, UPPER)),
+                options={"maxiter": maxiter or (28 if use_ml else 65),
+                         "ftol": 1e-7, "maxls": 12, "maxfun": max_calls},
             )
-            dense = dense.reshape(8, len(local), 2).transpose(1, 0, 2).reshape(-1, 2)
-            dense = np.r_[dense, dense[:1]]
-            validity = validate_path(lengths_normalized(g), dense)
-            if validity["valid"]:
-                candidates.append((geometry_loss(g, p), np.asarray(g), validity))
+        except (SearchExhausted, ValueError, FloatingPointError):
+            pass
+        nfev += calls
+        retain(best)
+        if candidates:
+            break
     if not candidates and use_ml:
-        fallback = optimize_geometry(p, use_ml=False)
+        fallback = optimize_geometry(p, use_ml=False, maxiter=maxiter, budget=budget)
         fallback["optimizer_nfev"] += nfev
         fallback["used_fallback"] = True
         return fallback
@@ -134,5 +157,6 @@ def optimize_geometry(canonical, initial=None, use_ml=False, maxiter=None):
         "optimizer_nfev": nfev,
         "initialization": "ml" if use_ml else "kinematics",
         "used_fallback": False,
+        "search_budget_exhausted": budget.exhausted,
         "loss_terms": geometry_loss(g, p, detailed=True)[1],
     }

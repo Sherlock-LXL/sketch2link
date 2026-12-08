@@ -85,6 +85,7 @@ def build(output, cache):
         modules = (
             "__init__",
             "browser",
+            "budget",
             "service",
             "numpy_model",
             "parameterization",

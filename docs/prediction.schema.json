@@ -138,11 +138,22 @@
             "type": "object", "additionalProperties": false,
             "required": ["source", "nfev", "solver_converged", "solver_status", "initial_rmse", "final_rmse", "valid"],
             "properties": {
-              "source": {"enum": ["mlp", "training_candidate"]}, "nfev": {"type": "integer", "minimum": 1},
-              "solver_converged": {"type": "boolean"}, "solver_status": {"type": "integer"},
+              "source": {"enum": ["mlp", "training_candidate"]}, "nfev": {"type": ["integer", "null"], "minimum": 1},
+              "solver_converged": {"type": "boolean"}, "solver_status": {"type": ["integer", "null"]},
+              "residual_calls": {"type": "integer", "minimum": 0},
+              "termination_reason": {"type": ["string", "null"]},
               "initial_rmse": {"type": "number", "minimum": 0}, "final_rmse": {"type": "number", "minimum": 0},
               "valid": {"type": "boolean"}
             }
+          }
+        },
+        "search_budget_exhausted": {"type": "boolean"},
+        "timing": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "mlp_inference_ms": {"type": "number", "minimum": 0},
+            "candidate_retrieval_ms": {"type": "number", "minimum": 0},
+            "numerical_optimization_ms": {"type": "number", "minimum": 0}
           }
         },
         "normalized_target": {"$ref": "#/$defs/curve"},

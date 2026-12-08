@@ -1,5 +1,6 @@
 """C2 绘制路径、连续双电机 IK 与经核验的 Fourier 或周期样条控制。"""
 
+import time
 import numpy as np
 from scipy.interpolate import BPoly, PPoly, CubicSpline
 from ..normalization import clean_curve
@@ -184,6 +185,7 @@ def build_control(
         ik["angles"], query, geometry, path, force_spline=force_spline
     )
     dense_u = np.unique(np.r_[np.linspace(0, 1, 4097), path.x])
+    validation_start = time.perf_counter()
     angles = evaluate_control(control, dense_u)
     actual = forward(lengths, angles, validity["assembly_branch"])
     reconstructed_validity = validate_path(lengths, actual["P"])
@@ -191,6 +193,7 @@ def build_control(
         raise ValueError("INVALID_CONTROL_RECONSTRUCTION")
     actual_canonical = canonical_points(geometry, actual["P"])
     metrics = contour_metrics(actual_canonical[:-1], target)
+    validation_ms = 1000 * (time.perf_counter() - validation_start)
     ref_error = np.linalg.norm(actual_canonical - path(dense_u), axis=1)
     velocity_u, acceleration_u = (
         evaluate_control(control, dense_u, 1),
@@ -237,6 +240,8 @@ def build_control(
         "states": state,
         "validity": reconstructed_validity,
         "metrics": metrics,
+        "validation_ms": validation_ms,
+        "validation_samples": len(dense_u),
         "compact_experiments": compact_checks,
         "path_details": details,
         "dense_u": dense_u,

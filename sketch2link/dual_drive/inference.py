@@ -7,6 +7,7 @@ from ..normalization import normalize_curve, resample_closed, rotation, Trajecto
 from .design import optimize_geometry, heuristic, lengths_normalized, GEOMETRY_NAMES
 from .control import build_control, evaluate_control
 from .kinematics import forward, LENGTH_NAMES
+from ..budget import SearchBudget
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -48,6 +49,7 @@ def transformed_states(lengths, control, matrix, u):
 
 class DualPredictor:
     def __init__(self, checkpoint=None):
+        load_start = time.perf_counter()
         path = Path(checkpoint) if checkpoint else ROOT / "checkpoints/dual_drive/mlp_v2.pt"
         self.numpy_model = path.suffix == ".npz"
         if self.numpy_model:
@@ -65,6 +67,7 @@ class DualPredictor:
             self.model.load_state_dict(data["state_dict"])
             self.model.eval()
             self.config = data["config"]
+        self.load_ms = 1000 * (time.perf_counter() - load_start)
 
     def initialize(self, canonical):
         if self.numpy_model:
@@ -78,12 +81,19 @@ class DualPredictor:
                 .astype(float)
             )
 
-    def fit(self, canonical, raw_canonical, use_ml=True, force_spline=False):
+    def fit(self, canonical, raw_canonical, use_ml=True, force_spline=False, budget=None):
         start = time.perf_counter()
+        budget = budget or SearchBudget()
         initial = self.initialize(canonical) if use_ml else None
-        design = optimize_geometry(canonical, initial=initial, use_ml=use_ml)
+        timing = {"mlp_inference_ms": 1000 * (time.perf_counter() - start),
+                  "candidate_retrieval_ms": 0, "visibility_reselection_ms": 0}
+        optimizer_start = time.perf_counter()
+        design = optimize_geometry(canonical, initial=initial, use_ml=use_ml, budget=budget)
+        timing["numerical_optimization_ms"] = 1000 * (time.perf_counter() - optimizer_start)
         g = design["geometry"]
         errors = []
+        control_start = time.perf_counter()
+        retry_optimization_ms = 0
         for candidate in [
             g,
             heuristic(raw_canonical, clearance=1.8, span_factor=0.9, ratio=0.48),
@@ -97,10 +107,20 @@ class DualPredictor:
                 errors.append(str(exc))
         else:
             # 原始轮廓可能超出 64 点模型摘要的包络。
-            design = optimize_geometry(resample_closed(raw_canonical, 256), use_ml=False)
+            optimizer_start = time.perf_counter()
+            design = optimize_geometry(resample_closed(raw_canonical, 256),
+                                       use_ml=False, budget=budget)
+            retry_optimization_ms = 1000 * (time.perf_counter() - optimizer_start)
+            timing["numerical_optimization_ms"] += retry_optimization_ms
             g = design["geometry"]
             plan = build_control(g, raw_canonical, force_spline=force_spline)
             design["used_fallback"] = True
+        timing["control_generation_ms"] = (
+            1000 * (time.perf_counter() - control_start) - plan["validation_ms"]
+            - retry_optimization_ms
+        )
+        timing["final_kinematics_validation_ms"] = plan["validation_ms"]
+        timing["final_validation_samples"] = plan["validation_samples"]
         return {
             "geometry": g,
             "plan": plan,
@@ -108,6 +128,7 @@ class DualPredictor:
             "initial_geometry": initial,
             "control_retry_reasons": errors,
             "elapsed_ms": 1000 * (time.perf_counter() - start),
+            "timing": timing,
         }
 
     def predict(
@@ -117,13 +138,16 @@ class DualPredictor:
         use_ml=True,
         force_spline=False,
         frame_count=721,
+        budget=None,
     ):
         start = time.perf_counter()
+        budget = budget or SearchBudget()
         raw = np.asarray(points_screen, dtype=float)
         try:
             canonical, meta = normalize_curve(raw * [1.0, -1.0])
             raw_canonical = meta.normalize(raw * [1.0, -1.0])
-            fit = self.fit(canonical, raw_canonical, use_ml=use_ml, force_spline=force_spline)
+            fit = self.fit(canonical, raw_canonical, use_ml=use_ml,
+                           force_spline=force_spline, budget=budget)
         except (ValueError, TrajectoryError) as exc:
             return {
                 "api_version": "2.0",
@@ -205,6 +229,7 @@ class DualPredictor:
                 "loss_terms": fit["optimization"]["loss_terms"],
                 "canonical_geometry": dict(zip(GEOMETRY_NAMES, map(float, g))),
                 "control_retry_reasons": fit["control_retry_reasons"],
+                "search_budget_exhausted": budget.exhausted,
             },
         }
         cad = {
@@ -265,6 +290,12 @@ class DualPredictor:
             "path_details": plan["path_details"],
             "cad": cad,
             "web_elapsed_ms": 1000 * (time.perf_counter() - start),
+            "performance": {
+                **fit["timing"],
+                "search_budget_seconds": budget.seconds,
+                "search_budget_exhausted": budget.exhausted,
+                "total_compute_ms": 1000 * (time.perf_counter() - start),
+            },
             "web_selection": {
                 "overflow_svg_units": float(
                     max(0, 20 - lo[0], 20 - lo[1], hi[0] - 980, hi[1] - 880)

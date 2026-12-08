@@ -5,6 +5,7 @@ import time
 import numpy as np
 from .kinematics import forward, PARAMETER_NAMES, validate
 from .web_geometry import choose_visible_solution
+from .budget import SearchBudget
 
 
 def screen_matrix(placement):
@@ -94,14 +95,16 @@ def validate_request(payload):
     return mode, points, frame_count, ground_mm
 
 
-def predict_packet(payload, model, dual_model):
+def predict_packet(payload, model, dual_model, budget=None):
     started = time.perf_counter()
     mode, points, frame_count, ground_mm = validate_request(payload)
+    budget = budget or SearchBudget()
     if mode == "dual_drive":
         return dual_model.predict(
-            points, ground_length_mm=ground_mm or 100.0, frame_count=frame_count
+            points, ground_length_mm=ground_mm or 100.0, frame_count=frame_count, budget=budget
         )
-    result = model.predict(points * [1.0, -1.0], input_unit="px", ground_length_mm=ground_mm)
+    result = model.predict(points * [1.0, -1.0], input_unit="px",
+                           ground_length_mm=ground_mm, budget=budget)
     if result["normalization"] is not None:
         result["normalization"]["reversed"] = bool(result["normalization"]["reversed"])
     selection = None
@@ -123,6 +126,7 @@ def predict_packet(payload, model, dual_model):
     if result["mechanism"] is None:
         return packet
     mechanism = result["mechanism"]
+    validation_start = time.perf_counter()
     p = [mechanism["parameters"][key] for key in PARAMETER_NAMES]
     if not validate(p, mechanism["assembly_branch"]).valid:
         raise ValueError("机构不能连续运动。")
@@ -138,6 +142,14 @@ def predict_packet(payload, model, dual_model):
         max(0, 20 - lo[0], 20 - lo[1], hi[0] - 980, hi[1] - 880)
     )
     packet.update(
+        performance={
+            **result["fit"]["timing"],
+            "visibility_reselection_ms": selection["elapsed_ms"],
+            "final_kinematics_validation_ms": 1000 * (time.perf_counter() - validation_start),
+            "search_budget_seconds": budget.seconds,
+            "search_budget_exhausted": budget.exhausted,
+            "total_compute_ms": 1000 * (time.perf_counter() - started),
+        },
         web_elapsed_ms=1000 * (time.perf_counter() - started),
         web_selection=selection,
         geometry={

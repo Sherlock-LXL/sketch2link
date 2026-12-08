@@ -3,7 +3,8 @@ let worker = null,
   nextId = 0;
 const pending = new Map();
 
-export const predictionTimeout = STATIC ? 300000 : 30000;
+export const predictionTimeout = STATIC ? 90000 : 30000;
+const stageTimeout = { initialization: 45000, model: 20000, compute: 25000 };
 
 function stopWorker() {
   worker?.terminate();
@@ -22,13 +23,16 @@ function getWorker() {
     const request = pending.get(data.id);
     if (!request) return;
     if (data.type === "progress") {
+      request.setStage(data.stage);
       request.progress(data.message);
       return;
     }
     pending.delete(data.id);
     request.cleanup();
-    if (data.type === "error") request.reject(new Error(data.message));
-    else request.resolve(data.packet);
+    if (data.type === "error") {
+      request.reject(new Error(data.message));
+      if (data.resetWorker) stopWorker();
+    } else request.resolve(data.packet);
   };
   worker.onerror = (event) => {
     for (const request of pending.values()) {
@@ -58,11 +62,21 @@ export async function predict(payload, signal, progress = () => {}) {
   return new Promise((resolve, reject) => {
     const id = ++nextId;
     const abort = () => stopWorker();
+    let timer = null, stage = null;
     pending.set(id, {
       resolve,
       reject,
       progress,
-      cleanup: () => signal.removeEventListener("abort", abort),
+      setStage: (next) => {
+        if (!stageTimeout[next] || next === stage) return;
+        stage = next;
+        clearTimeout(timer);
+        timer = setTimeout(stopWorker, stageTimeout[next]);
+      },
+      cleanup: () => {
+        clearTimeout(timer);
+        signal.removeEventListener("abort", abort);
+      },
     });
     signal.addEventListener("abort", abort, { once: true });
     getWorker().postMessage({ id, payload });
